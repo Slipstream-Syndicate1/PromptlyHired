@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
+import { useAuth } from '../context/AuthContext.jsx'
 import JobCard from './JobCard.jsx'
 import './RecommendedJobs.css'
 
@@ -53,6 +54,9 @@ function basedOn(data) {
 }
 
 export default function RecommendedJobs() {
+  const { user } = useAuth()
+  // The sample account cannot spend AI requests, so it skips automatic scoring.
+  const autoScore = !user?.is_demo
   const [data, setData] = useState(null)
   const [items, setItems] = useState([])
   const [showAll, setShowAll] = useState(false)
@@ -79,7 +83,7 @@ export default function RecommendedJobs() {
       setData(result)
       setItems(withAdverts)
 
-      const toScore = withAdverts
+      const toScore = (autoScore ? withAdverts : [])
         .slice(0, AI_SCORED)
         .filter((item) => item.job.match_percentage == null)
       for (const [index, item] of toScore.entries()) {
@@ -107,7 +111,7 @@ export default function RecommendedJobs() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [autoScore])
 
   const toggleSave = async (job) => {
     const next = !job.is_saved

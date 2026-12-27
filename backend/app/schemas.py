@@ -115,6 +115,7 @@ class UserOut(BaseModel):
     profile_picture_url: str | None = None
     preferred_location: str | None = None
     include_remote: bool = True
+    is_demo: bool = False
     notification_preferences: dict = Field(
         default_factory=lambda: {
             "email_enabled": False,

@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import BrandLogo from "../components/BrandLogo.jsx";
+import "../components/DemoBanner.css";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, startDemo } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -19,6 +20,17 @@ export default function Login() {
     } catch (err) {
       setError(err.message);
     } finally {
+      setBusy(false);
+    }
+  };
+
+  const tryDemo = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await startDemo();
+    } catch (err) {
+      setError(err.message);
       setBusy(false);
     }
   };
@@ -61,6 +73,13 @@ export default function Login() {
         <button className="btn primary block" type="submit" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </button>
+
+        <button className="btn block auth-demo" type="button" onClick={tryDemo} disabled={busy}>
+          Look around first
+        </button>
+        <p className="fine-print" style={{ textAlign: "center" }}>
+          Opens a sample account with a resume and applications already in it. No sign-up needed.
+        </p>
 
         <p className="sub" style={{ marginTop: 16, marginBottom: 0 }}>
           No account? <Link to="/signup">Create one</Link>

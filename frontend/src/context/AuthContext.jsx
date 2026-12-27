@@ -32,6 +32,11 @@ export function AuthProvider({ children }) {
     setUser(await api.me())
   }, [])
 
+  const startDemo = useCallback(async () => {
+    setTokens(await api.demoLogin())
+    setUser(await api.me())
+  }, [])
+
   const signup = useCallback(async (name, email, password) => {
     setTokens(await api.signup({ name, email, password }))
     setUser(await api.me())
@@ -49,8 +54,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, setUser, booting, login, signup, resetPassword, logout }),
-    [user, booting, login, signup, resetPassword, logout],
+    () => ({ user, setUser, booting, login, startDemo, signup, resetPassword, logout }),
+    [user, booting, login, startDemo, signup, resetPassword, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import BottomNav from "./components/BottomNav.jsx";
+import DemoBanner, { DemoStart } from "./components/DemoBanner.jsx";
 import InstallPrompt from "./components/InstallPrompt.jsx";
 import OfflineBanner from "./components/OfflineBanner.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
@@ -48,6 +49,7 @@ export default function App() {
     <div className="app">
       <TourProvider>
         <OfflineBanner />
+        <DemoBanner />
         <ThemeToggle />
         <Routes>
           <Route
@@ -62,6 +64,8 @@ export default function App() {
             path="/forgot-password"
             element={user ? <Navigate to="/" replace /> : <ForgotPassword />}
           />
+          {/* A shareable link straight into the read-only sample account. */}
+          <Route path="/demo" element={<DemoStart />} />
           {/* Reachable signed in or out, so a reset link is never swallowed by a redirect. */}
           <Route path="/reset-password" element={<ResetPassword />} />
 

@@ -134,7 +134,7 @@ The binding constraint is no longer money, it is **rate limit**. The free tier a
 ## Data model
 
 **User**
-- id, email, password_hash, name, profile_picture_url, preferred_location (nullable), include_remote (default true), notification_preferences (JSONB), created_at
+- id, email, password_hash, name, profile_picture_url, preferred_location (nullable), include_remote (default true), notification_preferences (JSONB), is_demo (default false), created_at
 - `preferred_location` and `include_remote` steer job recommendations; blank location means use the resume location.
 
 **Resume** (the uploaded source document)
@@ -266,6 +266,18 @@ The user's permanent base resume, edited on **Profile** in the classic one-page 
   - **Start from master resume**: an exact copy, no AI, no quota (`POST /api/jobs/{id}/documents/from-master`). Works for hand-logged jobs too. `model_used` is `master-copy`.
   - **Tailor resume with AI**: the model returns *edits* keyed to the master's section and entry numbers (reworded bullets, a new order, trimmed skill lines), not a resume. `services/tailored_resume.apply_tailoring` writes them onto a copy of the master, so names, schools, employers, dates, locations and contact details always come from the master. Unknown or repeated numbers are ignored, nothing is dropped, an entry never gets more bullets than the master gave it (extra bullets are how a skills list turns into claimed accomplishments), and skills must already be in the master. Without a saved master, the resume is generated from the CV text in the same layout.
 - The master, a job's copy and the preview all use one editor, `components/ResumeEditor.jsx`.
+
+---
+
+## Sample account ("Look around first")
+
+Visitors can see the whole app without signing up. **Look around first** on the sign-in page, or the shareable link `/demo`, signs them in to one shared account (`is_demo`) filled with sample data: a resume and skill profile, six made-up jobs with match scores, applications at every stage with their history and communications, a tailored resume, a cover letter and an interview plan.
+
+- **Read-only, enforced once.** `get_current_user` refuses every request from the sample account that is not GET, HEAD or OPTIONS (403, with a pointer to sign up). Every write and every AI call uses another method, so this also means visitors can never spend AI quota, and endpoints added later are covered automatically.
+- **Written by `services/demo.py`**, on the first visit and again once it is a week old, so dates stay recent. `python -m app.tasks demo-reset` rewrites it now. An advisory lock stops visitors arriving together from writing it twice.
+- Sample jobs use `source_api = "demo"` and have no apply link. The feed and recommendations never read them.
+- The account has no known password, and forgot/reset password ignore it. `DEMO_ENABLED=false` turns the endpoint (`POST /api/auth/demo`) off.
+- A banner on every page says it is a sample and offers sign-up. Recommended jobs skip automatic AI scoring for it.
 
 ---
 
