@@ -10,7 +10,9 @@
   # pull request builds a preview too, which is what burns the free allowance.
   # Exit 0 tells Netlify to skip; git diff --quiet exits 1 when there are changes,
   # and also when the comparison cannot be made, so a build still runs if in doubt.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ':/frontend' ':/netlify.toml'"
+  # With no build cache (e.g. after months without a deploy) Netlify sets
+  # CACHED_COMMIT_REF to COMMIT_REF itself, so the diff is empty; always build then.
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ':/frontend' ':/netlify.toml'"
 
 [build.environment]
   NODE_VERSION = "22"
