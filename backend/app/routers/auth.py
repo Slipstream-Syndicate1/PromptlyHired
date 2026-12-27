@@ -32,6 +32,7 @@ from app.security import (
     hash_refresh_token,
     verify_password,
 )
+from app.services import demo
 from app.services import email as email_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -86,6 +87,14 @@ def login(payload: UserLogin, db: DbSession) -> TokenPair:
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password."
         )
     return _issue_tokens(db, user)
+
+
+@router.post("/demo", response_model=TokenPair, dependencies=[Depends(login_rate_limit)])
+def demo_login(db: DbSession) -> TokenPair:
+    """Sign in to the shared read-only sample account. No sign-up needed."""
+    if not settings.demo_enabled:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    return _issue_tokens(db, demo.ensure_demo_user(db))
 
 
 @router.post("/refresh", response_model=TokenPair, dependencies=[Depends(refresh_rate_limit)])
@@ -160,7 +169,8 @@ def forgot_password(
         f"It expires in {minutes} minutes."
     )
     user = db.scalar(select(User).where(User.email == payload.email.lower()))
-    if user is None:
+    # The sample account has no inbox, and taking it over would change it for everyone.
+    if user is None or user.is_demo:
         return {"detail": detail}
 
     now = datetime.now(timezone.utc)
@@ -196,7 +206,7 @@ def reset_password(payload: ResetPasswordRequest, db: DbSession) -> TokenPair:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=INVALID_RESET_DETAIL)
 
     user = db.get(User, token.user_id)
-    if user is None:
+    if user is None or user.is_demo:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=INVALID_RESET_DETAIL)
 
     user.password_hash = hash_password(payload.password)

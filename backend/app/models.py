@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
     true,
 )
@@ -92,6 +93,11 @@ class User(Base):
         JSONB,
         default=default_notification_preferences,
         nullable=False,
+    )
+    # The shared sample account behind "Look around first". It can read
+    # everything and change nothing; see app/services/demo.py.
+    is_demo: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

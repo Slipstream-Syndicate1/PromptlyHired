@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     smtp_from: str = "PromptlyHired <no-reply@promptlyhired.app>"
     password_reset_expire_minutes: int = 30
 
+    # "Look around first" signs visitors into a shared read-only sample
+    # account, so the app can be seen without signing up.
+    demo_enabled: bool = True
+
     # --- Job sources ---
     # Every source is free. Adzuna needs a free developer key and allows 2,500
     # calls a month; Himalayas needs no key. Without Adzuna keys the feed runs

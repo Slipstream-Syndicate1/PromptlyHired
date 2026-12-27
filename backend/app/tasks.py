@@ -1,6 +1,8 @@
 """Operational commands.
 
-    python -m app.tasks doctor    # verify every integration really works
+    python -m app.tasks doctor       # verify every integration really works
+    python -m app.tasks reminders    # email follow-up reminders that are due
+    python -m app.tasks demo-reset   # rewrite the sample account's data now
 
 The scheduled digest and reminder jobs belonged to the application-tracker
 version of this product and were removed with it.
@@ -25,7 +27,18 @@ def main() -> int:
         print(f"Sent {count} reminder email(s).")
         return 0
 
-    print(f"Unknown task: {command}. Expected: doctor or reminders", file=sys.stderr)
+    if command == "demo-reset":
+        from app.db import SessionLocal
+        from app.services.demo import ensure_demo_user
+
+        with SessionLocal() as db:
+            ensure_demo_user(db, force=True)
+        print("Sample account data rewritten.")
+        return 0
+
+    print(
+        f"Unknown task: {command}. Expected: doctor, reminders or demo-reset", file=sys.stderr
+    )
     return 2
 
 

@@ -149,6 +149,8 @@ export const api = {
 
   signup: (payload) => request('/api/auth/signup', { method: 'POST', body: payload }),
   login: (payload) => request('/api/auth/login', { method: 'POST', body: payload }),
+  // Signs in to the shared read-only sample account. Writes from it are refused (403).
+  demoLogin: () => request('/api/auth/demo', { method: 'POST' }),
   logout: () => {
     const refresh_token = getRefreshToken()
     const done = refresh_token
